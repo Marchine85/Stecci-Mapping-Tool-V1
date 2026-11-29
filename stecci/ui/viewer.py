@@ -680,11 +680,12 @@ class Viewer(QOpenGLWidget):
     def wheelEvent(self, e):
         steps = e.angleDelta().y() / 120
         mods = e.modifiers()
-        if mods & Qt.ShiftModifier:
-            self.brush_wheel.emit("paint", 1 if steps > 0 else -1)
-            return
-        if mods & Qt.ControlModifier:
-            self.brush_wheel.emit("crack", 1 if steps > 0 else -1)
+        if mods & (Qt.ShiftModifier | Qt.ControlModifier):
+            d = e.angleDelta().y() or e.angleDelta().x()          # Shift+wheel may arrive as horizontal
+            if d:
+                # crack tool: Shift or Ctrl sizes the crack brush; otherwise Shift = class brush, Ctrl = crack
+                kind = "crack" if self.tool == "crack" or not (mods & Qt.ShiftModifier) else "paint"
+                self.brush_wheel.emit(kind, 1 if d > 0 else -1)
             return
         self.cam.dist *= 0.87 ** steps
         self.cam.dist = float(np.clip(self.cam.dist, self.cam.radius * 0.02, self.cam.radius * 20))

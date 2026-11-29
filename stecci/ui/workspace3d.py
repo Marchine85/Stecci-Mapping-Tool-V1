@@ -43,7 +43,7 @@ The stone is flattened and segmented in the background with the photo method; on
 <li><b>Assign classes</b>: pick a class (keys 0–9), click or drag over segments. Right-click = unassign.
 Ctrl+left click / drag = select, Ctrl+right = unselect, <b>M</b> = merge. <b>Shift+drag</b> brushes the active class, Shift+right-drag brushes Unassigned/Stone,
 Shift+wheel = brush size.</li>
-<li><b>Draw cracks</b> (B): left-drag paints, right-drag erases. Ctrl+wheel = brush size.</li>
+<li><b>Draw cracks</b> (B): left-drag paints, right-drag erases. Shift/Ctrl+wheel = brush size.</li>
 <li><b>Export</b> (Ctrl+E): <i>name</i>.png (the current view), <i>name</i>_views.png (six views), <i>name</i>.glb (the stone with
 the mapping in its texture) and <i>name</i>.json (areas per class measured on the 3D surface).</li>
 </ol>
@@ -237,7 +237,10 @@ class ScanWorkspace(Workspace):
         self.btn_crack.setToolTip("Left-drag paints, right-drag erases  ·  B")
         self.btn_crack.toggled.connect(lambda on: self.set_tool("crack" if on else "assign"))
         self.sec_cracks.body.addWidget(self.btn_crack)
-        self.sec_cracks.body.addWidget(self._hint("Left-Drag: Paint · Right-Drag: Erase · Ctrl+Wheel: Brush Size"))
+        row_w, self.crack_panel_slider, self.crack_panel_label = self._brush_row(
+            BRUSH_LIMITS["crack"][1:], "crack", "Crack brush size (screen pixels)  ·  Shift/Ctrl+wheel or [ ]")
+        self.sec_cracks.body.addWidget(row_w)
+        self.sec_cracks.body.addWidget(self._hint("Left-Drag: Paint · Right-Drag: Erase · Shift+Wheel: Brush Size"))
         self._update_crack_swatch()
         self.set_brush(BRUSH_LIMITS["crack"][0], "crack")
         self.set_brush(BRUSH_LIMITS["paint"][0], "paint")
@@ -423,12 +426,13 @@ class ScanWorkspace(Workspace):
         lo, hi = BRUSH_LIMITS[which][1:]
         size = int(np.clip(size, lo, hi))
         self.viewer.brush_px[which] = size
-        slider, label = ((self.paint_slider, self.paint_label) if which == "paint"
-                         else (self.crack_slider, self.crack_size_label))
-        slider.blockSignals(True)
-        slider.setValue(size)
-        slider.blockSignals(False)
-        label.setText(f"{size} px")
+        pairs = ([(self.paint_slider, self.paint_label)] if which == "paint" else
+                 [(self.crack_slider, self.crack_size_label), (self.crack_panel_slider, self.crack_panel_label)])
+        for slider, label in pairs:
+            slider.blockSignals(True)
+            slider.setValue(size)
+            slider.blockSignals(False)
+            label.setText(f"{size} px")
         self.viewer.update()
 
     def _brush_step(self, d: int, which: str | None = None):

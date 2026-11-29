@@ -230,8 +230,11 @@ class Canvas(QGraphicsView):
             self.paint_resized.emit(self.paint_size)
             self._update_cursor_item(self.mapToScene(e.position().toPoint()))
             return
-        if e.modifiers() & Qt.ControlModifier and self.tool in BRUSH_TOOLS:
-            self.brush_size = int(np.clip(self.brush_size + (1 if e.angleDelta().y() > 0 else -1), 1, 200))
+        if e.modifiers() & (Qt.ControlModifier | Qt.ShiftModifier) and self.tool in BRUSH_TOOLS:
+            d = e.angleDelta().y() or e.angleDelta().x()          # Shift+wheel may arrive as horizontal
+            if not d:
+                return
+            self.brush_size = int(np.clip(self.brush_size + (1 if d > 0 else -1), 1, 200))
             self.brush_resized.emit(self.brush_size)
             self._update_cursor_item(self.mapToScene(e.position().toPoint()))
             return
