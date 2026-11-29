@@ -29,9 +29,9 @@ Everything runs locally and offline.
 ## Quick start
 
 ```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126   # or /whl/cpu
-.venv\Scripts\pip install -r requirements.txt
+py -3.12 -m venv .venv-gpu
+.venv-gpu\Scripts\pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126   # or /whl/cpu
+.venv-gpu\Scripts\pip install -r requirements.txt
 ```
 
 The SAM weights are not part of this repository (they are 0.4–2.6 GB). Download at least
@@ -40,7 +40,7 @@ The SAM weights are not part of this repository (they are 0.4–2.6 GB). Downloa
 and ViT-H ([`sam_vit_h_4b8939.pth`](https://dl.fbaipublicfiles.com/segment_anything/sam_vit_h_4b8939.pth)) are optional.
 
 ```powershell
-.venv\Scripts\python run.py               # or: run.py photo.jpg / scan.glb / project.stecci3d
+.venv-gpu\Scripts\python run.py               # or: run.py photo.jpg / scan.glb / project.stecci3d
 ```
 
 A CUDA GPU makes segmentation much faster. Without one, the app runs on the CPU.
@@ -114,8 +114,8 @@ One-folder PyInstaller builds with SAM ViT-B in `models/`, runnable offline (zip
 collects PyOpenGL and trimesh for the 3D workspace. This build has not been tested yet.
 
 ```powershell
-.venv\Scripts\pip install pyinstaller
-.venv\Scripts\python packaging\build.py            # gpu + cpu; or: build.py gpu / cpu  (cpu needs .venv-cpu)
+.venv-gpu\Scripts\pip install pyinstaller
+.venv-gpu\Scripts\python packaging\build.py            # gpu + cpu; or: build.py gpu / cpu  (cpu needs .venv-cpu)
 ```
 
 ## Code layout

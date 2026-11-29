@@ -43,7 +43,7 @@ HELP_HTML = """
 <li><b>Assign classes</b>: pick a class (keys 0–9), click or drag over segments. Right-click = unassign.
 Ctrl+left click / drag = select segments, Ctrl+right = unselect, <b>M</b> = merge them. <b>Split Segments Manually</b> (X): draw a line across a segment.
 <br><b>Shift+drag</b> brushes the active class freely, Shift+right-drag brushes Unassigned/Stone, Shift+wheel = brush size.</li>
-<li><b>Draw cracks</b> (B): left-drag paints, right-drag erases (eraser = 5× the brush size). <b>[ ]</b> or Ctrl+wheel = brush size.</li>
+<li><b>Draw cracks</b> (B): left-drag paints, right-drag erases (eraser = 5× the brush size). <b>[ ]</b> or Shift/Ctrl+wheel = brush size.</li>
 <li><b>Export</b> (Ctrl+E): enter the stećak name and site information; writes <i>name</i>.png (as on screen), <i>name</i>_surroundings.png, <i>name</i>_stone_outlines.png, <i>name</i>_white.png (class map), <i>name</i>_cracks.png, <i>name</i>_stone.png and <i>name</i>.json (measurements).</li>
 </ol>
 <h3>Navigation</h3>
@@ -240,7 +240,10 @@ class PhotoWorkspace(Workspace):
         self.btn_crack.toggled.connect(lambda on: self.set_tool("brush" if on else "assign"))
         self.sec_cracks.body.addWidget(self.btn_crack)
         self._update_crack_swatch()
-        self.sec_cracks.body.addWidget(self._hint("Left-Drag: Paint · Right-Drag: Erase"))
+        row_w, self.crack_panel_slider, self.crack_panel_label = self._brush_row(
+            BRUSH_LIMITS["brush"][1:], "brush", "Crack brush size  ·  Shift/Ctrl+wheel or [ ] while drawing")
+        self.sec_cracks.body.addWidget(row_w)
+        self.sec_cracks.body.addWidget(self._hint("Left-Drag: Paint · Right-Drag: Erase · Shift+Wheel: Brush Size"))
         self.set_brush(self.brush_sizes["brush"], "brush")
         self.set_brush(self.brush_sizes["paint"], "paint")
 
@@ -415,11 +418,13 @@ class PhotoWorkspace(Workspace):
             self.canvas.paint_size = size
         else:
             self.canvas.brush_size = size
-        s, lab = (self.paint_slider, self.paint_label) if which == "paint" else (self.brush_slider, self.brush_label)
-        s.blockSignals(True)
-        s.setValue(size)
-        s.blockSignals(False)
-        lab.setText(f"{size} Px")
+        pairs = ([(self.paint_slider, self.paint_label)] if which == "paint" else
+                 [(self.brush_slider, self.brush_label), (self.crack_panel_slider, self.crack_panel_label)])
+        for s, lab in pairs:
+            s.blockSignals(True)
+            s.setValue(size)
+            s.blockSignals(False)
+            lab.setText(f"{size} px")
 
     # ── display preferences ──────────────────────────────────────────────────
     def pick_outline_color(self):

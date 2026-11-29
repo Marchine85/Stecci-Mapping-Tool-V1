@@ -222,23 +222,28 @@ class Workspace(QWidget):
         self.class_list.currentItemChanged.connect(lambda *_: self._on_active_class_changed())
         sec.body.addWidget(self.class_list)
         sec.body.addWidget(self._link_button("+  Add Class", self.add_class))
-        row_w = QWidget()
-        row = QHBoxLayout(row_w)
-        row.setContentsMargins(0, 0, 0, 0)
-        row.addWidget(QLabel("Brush Size"))
-        row_w.setToolTip(brush_tip)
-        self.paint_slider = QSlider(Qt.Horizontal)
-        self.paint_slider.setRange(*brush_limits)
-        self.paint_slider.valueChanged.connect(lambda v: self.set_brush(v, "paint"))
-        row.addWidget(self.paint_slider, 1)
-        self.paint_label = QLabel()
-        self.paint_label.setFixedWidth(46)
-        self.paint_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        row.addWidget(self.paint_label)
+        row_w, self.paint_slider, self.paint_label = self._brush_row(brush_limits, "paint", brush_tip)
         sec.body.addWidget(row_w)
         self.sel_label = self._hint(ASSIGN_HINT)
         sec.body.addWidget(self.sel_label)
         return sec
+
+    def _brush_row(self, limits: tuple[int, int], which: str, tip: str) -> tuple[QWidget, QSlider, QLabel]:
+        """Panel row "Brush Size  [slider]  N px" driving set_brush(v, which)."""
+        row_w = QWidget()
+        row = QHBoxLayout(row_w)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(QLabel("Brush Size"))
+        row_w.setToolTip(tip)
+        slider = QSlider(Qt.Horizontal)
+        slider.setRange(*limits)
+        slider.valueChanged.connect(lambda v: self.set_brush(v, which))
+        row.addWidget(slider, 1)
+        label = QLabel()
+        label.setFixedWidth(46)
+        label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        row.addWidget(label)
+        return row_w, slider, label
 
     def _annotation_grid(self, rows) -> tuple[QGridLayout, dict]:
         """One row per layer: checkbox bound to an action, optional slider + "% " label on the right.

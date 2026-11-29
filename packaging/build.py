@@ -2,7 +2,7 @@
 
     python packaging/build.py [gpu|cpu|all]      (default: all)
 
-gpu  uses .venv      (CUDA torch)  ->  dist/StecciMappingTool_GPU/
+gpu  uses .venv-gpu  (CUDA torch)  ->  dist/StecciMappingTool_GPU/
 cpu  uses .venv-cpu  (CPU torch)   ->  dist/StecciMappingTool_CPU/
 
 Each output folder is self-contained and runs offline: StecciMappingTool.exe plus a models/ folder
@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = ROOT / "packaging" / "stecci.spec"
-VARIANTS = {"gpu": ".venv", "cpu": ".venv-cpu"}
+VARIANTS = {"gpu": ".venv-gpu", "cpu": ".venv-cpu"}
 SAM_FILE = "sam_vit_b_01ec64.pth"                  # the default model (Settings -> SAM model)
 
 
